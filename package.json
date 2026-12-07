@@ -1,0 +1,38 @@
+{
+  "name": "ethereal-luxe-invitation",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A cinematic, configurable digital wedding invitation. One codebase, many weddings.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:veil": "vite --mode veil",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "build:veil": "tsc --noEmit -p tsconfig.json && vite build --mode veil --outDir dist-veil",
+    "preview": "vite preview",
+    "preview:veil": "vite preview --outDir dist-veil",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fontsource/amiri": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/jost": "^5.3.1",
+    "@fontsource/pinyon-script": "^5.3.1",
+    "gsap": "^3.15.1",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

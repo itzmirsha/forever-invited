@@ -1,0 +1,304 @@
+/* ─── Veil opening ("Ivory Veil" design) ───────────────────────────────────
+   Stack, back to front:
+     fabric(0) · light(1) · lace arch + card(2) · petals(2) · curtains(3) · ribbon(4) · bow(5) · ui(6)
+
+   The whole screen is the invitation: ivory satin, an embroidered lace arch,
+   two sheer curtains meeting in the middle, held by a satin ribbon and bow.
+*/
+
+.veil-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: var(--c-ivory);
+  color: var(--c-ink);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  --ribbon-y: 64svh;
+}
+@media (min-aspect-ratio: 3/4) {
+  .veil-overlay {
+    --ribbon-y: 71svh;
+  }
+}
+
+.veil-fabric {
+  position: absolute;
+  inset: 0;
+}
+.veil-light {
+  position: absolute;
+  inset: -20%;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(ellipse 45% 40% at 50% 45%, rgba(255, 255, 255, 0.95), rgba(255, 252, 244, 0.4) 50%, transparent 72%);
+}
+
+/* the lace arch */
+.veil-arch {
+  z-index: 2;
+}
+
+.veil-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 31% 16% 0;
+  text-align: center;
+  opacity: 0.92;
+}
+@media (min-aspect-ratio: 3/4) {
+  .veil-content { padding-top: 30%; }
+}
+.veil-blessing {
+  font-size: clamp(1.25rem, 5.4vw, 2rem);
+  line-height: 1.2;
+  color: var(--c-gold-deep);
+}
+.veil-eyebrow {
+  margin-top: 0.9rem;
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--c-gold-deep);
+  max-width: 16rem;
+  line-height: 1.8;
+}
+.veil-names {
+  margin-top: clamp(0.8rem, 2.5svh, 1.6rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.6rem, 12vw, 4.4rem);
+  line-height: 0.95;
+  color: var(--c-ink);
+}
+.veil-amp {
+  font-family: var(--font-script);
+  font-size: 0.8em;
+  line-height: 1.1;
+  color: var(--c-gold);
+}
+.veil-date {
+  margin-top: clamp(0.8rem, 2.4svh, 1.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 3.8vw, 1.25rem);
+  letter-spacing: 0.18em;
+  color: var(--c-ink-soft);
+}
+
+/* sheer curtains: folds + a little blur of what is behind */
+.veil-curtain {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  pointer-events: none;
+  will-change: transform;
+}
+.veil-curtain-l { left: 0; transform-origin: 0% 50%; }
+.veil-curtain-r { right: 0; transform-origin: 100% 50%; }
+.veil-curtain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 14%, transparent 82%, rgba(255, 255, 255, 0.4)),
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(170, 148, 112, 0.07) 58px 74px, transparent 88px 120px),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.36) 0 13px,
+      rgba(255, 255, 255, 0.1) 13px 31px,
+      rgba(255, 255, 255, 0.46) 31px 36px,
+      rgba(250, 245, 236, 0.14) 36px 57px
+    );
+  transform-origin: 50% 0%;
+}
+.veil-curtain-l::before { box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.9), inset -10px 0 18px -10px rgba(150, 125, 90, 0.18); }
+.veil-curtain-r::before { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.9), inset 10px 0 18px -10px rgba(150, 125, 90, 0.18); }
+.veil-overlay.is-idle .veil-curtain-l::before { animation: veil-sway 7s ease-in-out infinite alternate; }
+.veil-overlay.is-idle .veil-curtain-r::before { animation: veil-sway 7.6s ease-in-out -2.4s infinite alternate-reverse; }
+@keyframes veil-sway {
+  from { transform: skewX(-0.5deg); }
+  to { transform: skewX(0.6deg); }
+}
+/* scalloped lace hem */
+.veil-hem {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  background:
+    radial-gradient(circle at 50% 0, rgba(255, 255, 255, 0.95) 0 5px, var(--lace-thread) 5.5px 6px, transparent 6.5px) 0 0 / 13px 12px repeat-x;
+  opacity: 0.85;
+}
+
+/* satin ribbon */
+.veil-ribbon {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: var(--ribbon-y);
+  height: clamp(15px, 2.4svh, 22px);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.veil-ribbon-l,
+.veil-ribbon-r {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background: linear-gradient(180deg, #e2d1b6 0%, #fffdf8 24%, #ffffff 40%, #f3e9da 66%, #d6c2a2 100%);
+  box-shadow: 0 3px 8px -2px rgba(90, 68, 38, 0.25), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+  overflow: hidden;
+}
+.veil-ribbon-l { left: 0; }
+.veil-ribbon-r { right: 0; }
+.veil-ribbon-l::after,
+.veil-ribbon-r::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 30%, rgba(255, 255, 255, 0.9) 50%, transparent 70%) -100% 0 / 50% 100% no-repeat;
+}
+.veil-overlay.is-idle .veil-ribbon-l::after,
+.veil-overlay.is-idle .veil-ribbon-r::after {
+  animation: ribbon-sheen 5.5s ease-in-out infinite;
+}
+.veil-overlay.is-idle .veil-ribbon-r::after { animation-delay: 0.35s; }
+@keyframes ribbon-sheen {
+  0%, 40% { background-position: -100% 0; }
+  80%, 100% { background-position: 200% 0; }
+}
+
+/* the bow — tapping it opens the invitation */
+.veil-bow {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: var(--ribbon-y);
+  width: clamp(200px, 58vw, 290px);
+  aspect-ratio: 250 / 190;
+  translate: -50% -39.5%;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 40%;
+}
+.veil-bow:focus-visible {
+  outline: 1px dashed color-mix(in oklab, var(--c-gold-deep) 70%, transparent);
+  outline-offset: -8px;
+}
+.veil-overlay:focus { outline: none; }
+.veil-overlay.is-idle .veil-bow svg {
+  animation: bow-breathe 3.4s ease-in-out infinite;
+  transform-origin: 50% 39.5%;
+}
+@keyframes bow-breathe {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.035) rotate(-0.6deg); }
+}
+.veil-bow-pulse {
+  position: absolute;
+  left: 50%;
+  top: 39.5%;
+  width: 26%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--c-gold) 70%, transparent);
+  animation: bow-pulse 2.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes bow-pulse {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+@media (hover: hover) {
+  .veil-bow:hover svg { filter: brightness(1.03); }
+}
+
+/* interface */
+.veil-skip {
+  position: absolute;
+  z-index: 6;
+  right: 0.75rem;
+  top: calc(var(--safe-top) + 0.75rem);
+  padding: 0.75rem;
+  color: var(--c-ink-soft);
+  transition: color 0.3s;
+}
+.veil-skip:hover { color: var(--c-ink); }
+.veil-footer {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--safe-bottom) + 3svh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 1.5rem;
+  text-align: center;
+  pointer-events: none;
+}
+.veil-for {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  color: var(--c-gold-deep);
+}
+.veil-guest {
+  font-family: var(--font-script);
+  font-size: clamp(1.9rem, 8vw, 2.6rem);
+  line-height: 1.2;
+  color: var(--c-gold-deep);
+}
+.veil-hint {
+  font-size: 0.6rem;
+  color: var(--c-ink-soft);
+  max-width: 20rem;
+}
+
+/* short landscape phones */
+@media (max-height: 520px) {
+  .veil-overlay { --ribbon-y: 62svh; }
+  .veil-blessing, .veil-eyebrow, .veil-for .eyebrow { display: none; }
+  .veil-names { font-size: 2rem; margin-top: 0.4rem; }
+  .veil-content { padding-top: 24%; }
+  .veil-guest { font-size: 1.5rem; }
+  .veil-footer { bottom: calc(var(--safe-bottom) + 0.6rem); gap: 0.2rem; }
+}
+
+/* flowers in the lower corners, above the curtains */
+.veil-flowers {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 4;
+  height: 0;
+  pointer-events: none;
+}
+.veil-flowers-l,
+.veil-flowers-r {
+  position: absolute;
+  bottom: -0.75rem;
+  width: min(30vw, 14rem);
+}
+.veil-flowers-l { left: -0.5rem; }
+.veil-flowers-r { right: -0.5rem; }

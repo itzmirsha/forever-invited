@@ -1,0 +1,59 @@
+/* ─── Shared by the veil opening and the lace hero ─────────────────────────
+   Both place the lace arch identically, so when the veil lifts the page beneath
+   shows the very same arch — the transition has no visible cut. */
+
+.lace-stage {
+  --arch-w: min(94vw, calc(80svh * 428 / 774));
+  --arch-top: calc(var(--safe-top) + 2.5svh);
+}
+@media (min-aspect-ratio: 3/4) {
+  .lace-stage { --arch-w: min(70vw, calc(88svh * 428 / 574)); }
+}
+@media (max-height: 520px) {
+  .lace-stage { --arch-w: min(46vw, calc(96svh * 428 / 574)); }
+}
+
+/* ivory satin: soft folds of light over a fine weave */
+.satin-ground {
+  background:
+    var(--weave),
+    linear-gradient(112deg, transparent 18%, rgba(255, 255, 255, 0.75) 30%, transparent 44%),
+    linear-gradient(248deg, transparent 52%, rgba(255, 255, 255, 0.6) 64%, transparent 78%),
+    linear-gradient(100deg, transparent 0 60%, rgba(196, 174, 140, 0.1) 72%, transparent 86%),
+    radial-gradient(ellipse 85% 65% at 50% 38%, #ffffff 0%, var(--c-ivory) 52%, color-mix(in oklab, var(--c-champagne) 60%, var(--c-ivory)) 100%);
+}
+
+.lace-arch-slot {
+  position: absolute;
+  left: 50%;
+  top: var(--arch-top);
+  width: var(--arch-w);
+  translate: -50% 0;
+}
+.lace-arch-slot > img { display: block; width: 100%; height: auto; }
+.lace-arch-wide { display: none !important; }
+@media (min-aspect-ratio: 3/4) {
+  .lace-arch-tall { display: none !important; }
+  .lace-arch-wide { display: block !important; }
+}
+
+/* sheer curtains tied back at the sides */
+.lace-drape {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(30px, 9vw, 150px);
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 16%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0 7px, rgba(250, 244, 234, 0.2) 7px 16px, rgba(214, 196, 168, 0.16) 16px 21px);
+}
+.lace-drape-l { left: 0; clip-path: polygon(0 0, 100% 0, 34% 58%, 72% 100%, 0 100%); }
+.lace-drape-r { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 28% 100%, 66% 58%); }
+.lace-tie {
+  position: absolute;
+  top: 58%;
+  width: clamp(46px, 10vw, 84px);
+  translate: -50% -40%;
+  pointer-events: none;
+}

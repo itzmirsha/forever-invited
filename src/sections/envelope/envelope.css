@@ -1,0 +1,573 @@
+/* ─── Envelope opening ────────────────────────────────────────────────────
+   Layers are siblings inside .env-stage so the card can slide BETWEEN the
+   back panel and the front pocket:
+
+     back(1) · glow(1) · card(2) · pocket(3) · flap-shadow(3) · flap(4) · seal(5) · sheen(7)
+
+   Lighting model: one warm key light from the upper left. The pointer (desktop)
+   tilts the envelope a few degrees and drags a soft specular sheen across the paper.
+*/
+
+.env-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.1rem, 3.4vh, 2.5rem);
+  padding: calc(var(--safe-top) + 3.25rem) 1.25rem calc(var(--safe-bottom) + 1.5rem);
+  color: var(--c-ivory);
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  --env-ratio: 0.72;
+  --env-w: min(84vw, 30rem, calc((100dvh - 280px) * var(--env-ratio)));
+}
+@media (orientation: landscape) {
+  .env-overlay {
+    --env-ratio: 1.5;
+    --env-w: min(84vw, 38rem, calc((100dvh - 290px) * var(--env-ratio)));
+  }
+}
+@media (max-height: 520px) {
+  .env-overlay {
+    gap: 0.6rem;
+    padding-top: calc(var(--safe-top) + 0.9rem);
+    --env-w: min(70vw, 30rem, calc((100dvh - 140px) * var(--env-ratio)));
+  }
+  .env-overlay .env-hide-short {
+    display: none;
+  }
+}
+
+/* ─── Backdrop: velvet table under a warm pool of light ─── */
+.env-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 60% 48% at 46% 44%, color-mix(in oklab, var(--c-sage-deep) 70%, #f6e3c4) 0%, transparent 72%),
+    radial-gradient(ellipse at 50% 50%, var(--c-sage-deep) 25%, color-mix(in oklab, var(--c-sage-deep) 45%, #000) 100%);
+}
+.env-backdrop::before {
+  /* soft vignette */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 85% 75% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.38) 100%);
+}
+.env-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain-light);
+  opacity: 0.9;
+}
+
+/* ─── Stage & tilt ─── */
+.env-tilt {
+  position: relative;
+  perspective: 1100px;
+  flex-shrink: 0;
+}
+.env-tilt.is-idle {
+  animation: env-float 6.5s var(--ease-silk) infinite;
+}
+@keyframes env-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+
+.env-stage {
+  position: relative;
+  width: var(--env-w);
+  aspect-ratio: var(--env-ratio);
+  perspective: 1400px;
+  container-type: inline-size;
+  will-change: transform;
+}
+
+/* contact shadow on the table */
+.env-ground {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -7%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.5), transparent 70%);
+  filter: blur(10px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.env-layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* ─── Back panel (inside of the envelope) ─── */
+.env-back {
+  z-index: 1;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent 42%),
+    color-mix(in oklab, var(--c-champagne) 74%, var(--c-gold));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.25) inset,
+    0 50px 70px -40px rgba(0, 0, 0, 0.6),
+    0 20px 30px -20px rgba(0, 0, 0, 0.45);
+}
+.env-liner {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 56%;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background-color: color-mix(in oklab, var(--c-blush) 82%, #000);
+}
+
+/* warm light spilling out once the flap lifts */
+.env-glow {
+  z-index: 1;
+  inset: -30% -12% 25%;
+  background: radial-gradient(ellipse 48% 55% at 50% 58%, rgba(255, 240, 210, 0.95), rgba(255, 222, 172, 0.35) 42%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+/* ─── Invitation card ─── */
+.env-card {
+  z-index: 2;
+  inset: 4% 5%;
+  border-radius: 2px;
+  background-color: var(--c-ivory);
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.55), transparent 40%),
+    var(--grain);
+  color: var(--c-ink);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.14),
+    0 18px 36px -20px rgba(0, 0, 0, 0.5);
+  container-type: size;
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+/* the pocket's shadow falling on the card while it is still inside */
+.env-card-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(40, 28, 10, 0.28), rgba(40, 28, 10, 0.12) 45%, transparent 70%);
+  pointer-events: none;
+}
+.env-card-inner {
+  position: absolute;
+  inset: 4cqmin;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 2.2cqh;
+  border: 1px solid color-mix(in oklab, var(--c-gold) 70%, transparent);
+  outline: 1px solid color-mix(in oklab, var(--c-gold) 38%, transparent);
+  outline-offset: -1.5cqmin;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.env-card-sprig {
+  width: min(22cqi, 16cqh);
+  height: auto;
+  margin-bottom: -0.6cqh;
+}
+.env-card-eyebrow {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: max(6.5px, min(2.3cqi, 2.9cqh));
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--c-gold-deep);
+}
+.env-card-names {
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 0.88;
+  font-size: min(15cqi, 10cqh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  letter-spacing: -0.01em;
+}
+.env-card-names .amp {
+  font-family: var(--font-script);
+  color: var(--c-gold);
+  font-size: 0.85em;
+  line-height: 1;
+  margin-block: -0.08em;
+}
+.env-card-rule {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqi;
+  color: var(--c-gold);
+}
+.env-card-rule::before,
+.env-card-rule::after {
+  content: '';
+  width: 9cqi;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+.env-card-rule span {
+  width: max(4px, 1.3cqi);
+  aspect-ratio: 1;
+  rotate: 45deg;
+  border: 1px solid currentColor;
+}
+.env-card-date {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: min(5.4cqi, 4.6cqh);
+  color: var(--c-ink-soft);
+}
+@container (min-aspect-ratio: 1/1) {
+  .env-card-names {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.22em;
+    font-size: min(10cqi, 16cqh);
+  }
+  .env-card-names .amp {
+    line-height: 1;
+  }
+  .env-card-sprig {
+    width: min(12cqi, 18cqh);
+  }
+  .env-card-date {
+    font-size: min(3.4cqi, 6.6cqh);
+  }
+  .env-card-eyebrow {
+    font-size: max(6.5px, min(1.5cqi, 3.6cqh));
+  }
+}
+
+/* ─── Front pocket ─── */
+.env-pocket {
+  z-index: 3;
+  pointer-events: none;
+}
+.env-pocket-folds {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.env-address {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  translate: -50% 0;
+  width: 62%;
+  text-align: center;
+  color: var(--c-gold-deep);
+}
+.env-address-to {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: max(7px, min(1.9cqi, 0.7rem));
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.env-address-name {
+  display: block;
+  margin-top: 0.2em;
+  font-family: var(--font-script);
+  font-size: min(7.6cqi, 2.4rem);
+  line-height: 1.15;
+  color: color-mix(in oklab, var(--c-gold-deep) 85%, var(--c-ink));
+  text-wrap: balance;
+}
+
+/* ─── Top flap (3D) ─── */
+.env-flap {
+  z-index: 4;
+  bottom: auto;
+  height: 56%;
+  transform-origin: 50% 0%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.env-flap-face {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.env-flap-front {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.32), transparent 45%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.07), transparent 40%),
+    var(--c-champagne);
+}
+.env-flap-front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+}
+.env-flap-back {
+  transform: rotateX(180deg);
+  background-color: var(--c-blush);
+}
+.env-flap-edge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+/* light falloff as the paper turns away from / towards the key light */
+.env-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #1c140a;
+  opacity: 0;
+  pointer-events: none;
+}
+.env-flap-back .env-shade {
+  opacity: 0.45;
+}
+
+/* Patterned liner, tinted with the theme gold via a mask. */
+.env-flap-back::after,
+.env-liner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--c-gold);
+  opacity: 0.6;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 8.5c1.3 2.4 1.3 3.1 0 5.5-1.3-2.4-1.3-3.1 0-5.5zM14 19.5c-1.3-2.4-1.3-3.1 0-5.5 1.3 2.4 1.3 3.1 0 5.5zM8.5 14c2.4-1.3 3.1-1.3 5.5 0-2.4 1.3-3.1 1.3-5.5 0zM19.5 14c-2.4 1.3-3.1 1.3-5.5 0 2.4-1.3 3.1-1.3 5.5 0z'/%3E%3Ccircle cx='0' cy='0' r='1.1'/%3E%3Ccircle cx='28' cy='0' r='1.1'/%3E%3Ccircle cx='0' cy='28' r='1.1'/%3E%3Ccircle cx='28' cy='28' r='1.1'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 8.5c1.3 2.4 1.3 3.1 0 5.5-1.3-2.4-1.3-3.1 0-5.5zM14 19.5c-1.3-2.4-1.3-3.1 0-5.5 1.3 2.4 1.3 3.1 0 5.5zM8.5 14c2.4-1.3 3.1-1.3 5.5 0-2.4 1.3-3.1 1.3-5.5 0zM19.5 14c-2.4 1.3-3.1 1.3-5.5 0 2.4-1.3 3.1-1.3 5.5 0z'/%3E%3Ccircle cx='0' cy='0' r='1.1'/%3E%3Ccircle cx='28' cy='0' r='1.1'/%3E%3Ccircle cx='0' cy='28' r='1.1'/%3E%3Ccircle cx='28' cy='28' r='1.1'/%3E%3C/svg%3E");
+  -webkit-mask-size: 22px 22px;
+  mask-size: 22px 22px;
+}
+
+/* shadow the closed flap casts onto the pocket */
+.env-flap-shadow {
+  z-index: 3;
+  bottom: auto;
+  height: 59%;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(180deg, transparent 55%, rgba(30, 20, 5, 0.2));
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+/* ─── Specular sheen following the pointer ─── */
+.env-sheen {
+  z-index: 7;
+  border-radius: 3px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--lx, 30%) var(--ly, 20%),
+    rgba(255, 250, 238, 0.42),
+    rgba(255, 250, 238, 0.08) 32%,
+    transparent 58%
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* ─── Wax seal ─── */
+.env-seal {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 56%;
+  width: max(4.75rem, calc(var(--env-w) * 0.24));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (orientation: landscape) {
+  .env-seal {
+    width: max(4.75rem, calc(var(--env-w) * 0.17));
+  }
+}
+.env-seal-sprig {
+  position: absolute;
+  left: -38%;
+  top: -46%;
+  width: 92%;
+  rotate: 8deg;
+  pointer-events: none;
+}
+.env-seal-sprig.right {
+  left: auto;
+  right: -40%;
+  top: -40%;
+  rotate: -4deg;
+  scale: -1 1;
+}
+.env-seal-half {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+.env-seal-half svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.env-seal-left {
+  clip-path: polygon(-10% -10%, 53% -10%, 47% 20%, 55% 38%, 45% 58%, 54% 79%, 49% 110%, -10% 110%);
+}
+.env-seal-right {
+  clip-path: polygon(53% -10%, 110% -10%, 110% 110%, 49% 110%, 54% 79%, 45% 58%, 55% 38%, 47% 20%);
+}
+.env-seal-shine {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+}
+.env-seal-shine::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  animation: shimmer 5.5s var(--ease-silk) 1.5s infinite;
+}
+@media (hover: hover) {
+  .env-seal .env-seal-halves {
+    transition: transform 0.6s var(--ease-luxe);
+  }
+  .env-seal:hover .env-seal-halves {
+    transform: scale(1.045);
+  }
+}
+.env-seal-halves {
+  position: absolute;
+  inset: 0;
+}
+.env-seal:focus-visible {
+  outline: 1.5px solid var(--c-champagne);
+  outline-offset: 6px;
+}
+.env-seal-pulse {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--c-champagne) 75%, transparent);
+  animation: env-pulse 3s var(--ease-luxe) infinite;
+  pointer-events: none;
+}
+@keyframes env-pulse {
+  0% { transform: scale(0.82); opacity: 0; }
+  30% { opacity: 0.8; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+/* ─── Interface around the envelope ─── */
+.env-date-line {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: color-mix(in oklab, var(--c-champagne) 85%, transparent);
+}
+.env-date-line::before,
+.env-date-line::after {
+  content: '';
+  width: 2.25rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.env-open-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3rem;
+  padding: 0.9rem 2rem;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.6875rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--c-ivory);
+  border: 1px solid color-mix(in oklab, var(--c-champagne) 55%, transparent);
+  background: color-mix(in oklab, var(--c-ivory) 6%, transparent);
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.6s var(--ease-luxe), border-color 0.6s var(--ease-luxe);
+  -webkit-tap-highlight-color: transparent;
+}
+.env-open-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-ivory);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-luxe);
+}
+@media (hover: hover) {
+  .env-open-btn:hover {
+    color: var(--c-ink);
+    border-color: var(--c-ivory);
+  }
+  .env-open-btn:hover::before {
+    transform: scaleX(1);
+  }
+}
+.env-open-btn:focus-visible {
+  outline-color: var(--c-champagne);
+}
+
+/* ─── Islamic motif: emerald liner with a gold eight-point star lattice ─── */
+[data-motif='islamic'] .env-flap-back,
+[data-motif='islamic'] .env-liner {
+  background-color: var(--c-sage-deep);
+}
+[data-motif='islamic'] .env-flap-back::after,
+[data-motif='islamic'] .env-liner::after {
+  opacity: 0.75;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M13 13h14v14H13zM20 10.1l9.9 9.9-9.9 9.9-9.9-9.9z'/%3E%3Cpath d='M20 0v10M20 30v10M0 20h10M30 20h10'/%3E%3Ccircle cx='20' cy='20' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M13 13h14v14H13zM20 10.1l9.9 9.9-9.9 9.9-9.9-9.9z'/%3E%3Cpath d='M20 0v10M20 30v10M0 20h10M30 20h10'/%3E%3Ccircle cx='20' cy='20' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-size: 26px 26px;
+  mask-size: 26px 26px;
+}
+.env-card-blessing {
+  font-size: min(6.2cqi, 5.4cqh);
+  color: var(--c-gold-deep);
+  text-shadow: none;
+  line-height: 1.5;
+  margin-bottom: -0.5cqh;
+}
+@container (min-aspect-ratio: 1/1) {
+  .env-card-blessing {
+    font-size: min(3.6cqi, 7.5cqh);
+  }
+}
+.env-corner-star {
+  position: absolute;
+  width: 9%;
+  color: var(--c-gold);
+  opacity: 0.85;
+}

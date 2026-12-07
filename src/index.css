@@ -1,0 +1,411 @@
+@import 'tailwindcss';
+
+/* ─── Design tokens ─────────────────────────────────────────────────────────
+   Colours come from the wedding config (injected as --c-* custom properties at
+   build time and again at runtime), so every invitation can carry its own palette. */
+@theme inline {
+  --color-ivory: var(--c-ivory);
+  --color-paper: var(--c-paper);
+  --color-champagne: var(--c-champagne);
+  --color-gold: var(--c-gold);
+  --color-gold-deep: var(--c-gold-deep);
+  --color-sage: var(--c-sage);
+  --color-sage-deep: var(--c-sage-deep);
+  --color-blush: var(--c-blush);
+  --color-ink: var(--c-ink);
+  --color-ink-soft: var(--c-ink-soft);
+  --color-wax: var(--c-wax);
+  --color-night: var(--c-night);
+  --color-saffron: var(--c-saffron);
+}
+
+@theme {
+  --font-display: 'Cormorant Garamond', 'Cormorant', 'Iowan Old Style', Georgia, serif;
+  --font-script: 'Pinyon Script', 'Snell Roundhand', cursive;
+  --font-sans: 'Jost', 'Avenir Next', system-ui, sans-serif;
+  --font-arabic: 'Amiri', 'Noto Naskh Arabic', 'Geeza Pro', serif;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-silk: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --breakpoint-xs: 380px;
+}
+
+:root {
+  /* Fallback palette (overridden by the config). */
+  --c-ivory: #fbf7f0;
+  --c-paper: #f4ecdf;
+  --c-champagne: #e8dac0;
+  --c-gold: #b8955a;
+  --c-gold-deep: #7f6233;
+  --c-sage: #8e9c7e;
+  --c-sage-deep: #45523f;
+  --c-blush: #ebcfc5;
+  --c-ink: #2d2924;
+  --c-ink-soft: #5f574c;
+  --c-wax: #7e3b35;
+  --c-night: #1d2520;
+  --c-saffron: #d9a13b;
+
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .26 0 0 0 0 .18 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Embroidery thread for the lace motif. */
+  --lace-thread: color-mix(in oklab, var(--c-gold) 78%, var(--c-ivory));
+  /* Satin / sheer fabric weave. */
+  --weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .04' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+}
+
+/* ─── Base ──────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+  }
+  body {
+    @apply bg-ivory text-ink font-sans;
+    background-image: var(--grain);
+    overflow-x: clip;
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--c-blush) 70%, transparent);
+    color: var(--c-ink);
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--c-gold-deep);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--c-champagne);
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+  button {
+    cursor: pointer;
+  }
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* ─── Type system ───────────────────────────────────────────────────────── */
+@layer components {
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.6875rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+  }
+  @media (min-width: 768px) {
+    .eyebrow { font-size: 0.75rem; }
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.015em;
+  }
+  .serif-italic {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .script {
+    font-family: var(--font-script);
+    font-weight: 400;
+    line-height: 1;
+  }
+  .arabic {
+    font-family: var(--font-arabic);
+    font-weight: 700;
+    line-height: 1.6;
+    letter-spacing: 0;
+    word-spacing: 0.05em;
+  }
+  .lede {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+    line-height: 1.45;
+    font-weight: 400;
+  }
+  .body-copy {
+    font-size: 0.975rem;
+    line-height: 1.8;
+    color: var(--c-ink-soft);
+  }
+
+  .grain {
+    background-image: var(--grain);
+  }
+  .grain-light {
+    background-image: var(--grain-light);
+  }
+
+  .container-luxe {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* Hairline rule with a diamond — the recurring signature mark. */
+  .hairline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--c-gold) 20%, var(--c-gold) 80%, transparent);
+    opacity: 0.6;
+  }
+
+  /* ─── Buttons ───────────────────────────────────────────────────────── */
+  .btn-luxe {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.85rem 1.75rem;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.6875rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--c-ink);
+    border: 1px solid color-mix(in oklab, var(--c-gold) 75%, transparent);
+    isolation: isolate;
+    overflow: hidden;
+    transition: color 0.6s var(--ease-luxe), border-color 0.6s var(--ease-luxe);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-luxe::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--c-ink);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.6s var(--ease-luxe);
+  }
+  @media (hover: hover) {
+    .btn-luxe:hover {
+      color: var(--c-ivory);
+      border-color: var(--c-ink);
+    }
+    .btn-luxe:hover::before {
+      transform: scaleY(1);
+    }
+  }
+  .btn-luxe:active::before {
+    transform: scaleY(1);
+  }
+  .btn-luxe:active {
+    color: var(--c-ivory);
+  }
+  .btn-luxe[disabled] {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .btn-solid {
+    color: var(--c-ivory);
+    border-color: var(--c-ink);
+  }
+  .btn-solid::before {
+    transform: scaleY(1);
+  }
+  @media (hover: hover) {
+    .btn-solid:hover::before { background: var(--c-gold-deep); }
+    .btn-solid:hover { border-color: var(--c-gold-deep); }
+  }
+  .on-dark .btn-luxe {
+    color: var(--c-ivory);
+    border-color: color-mix(in oklab, var(--c-champagne) 55%, transparent);
+  }
+  .on-dark .btn-luxe::before {
+    background: var(--c-champagne);
+  }
+  @media (hover: hover) {
+    .on-dark .btn-luxe:hover { color: var(--c-night); border-color: var(--c-champagne); }
+  }
+
+  .link-luxe {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.35rem;
+    background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+    transition: background-size 0.6s var(--ease-luxe);
+  }
+  @media (hover: hover) {
+    .link-luxe:hover {
+      background-size: 0% 1px;
+      background-position: right bottom;
+    }
+  }
+
+  /* ─── Form fields ───────────────────────────────────────────────────── */
+  .field {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid color-mix(in oklab, var(--c-ink) 22%, transparent);
+    padding: 0.6rem 0 0.7rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--c-ink);
+    border-radius: 0;
+    transition: border-color 0.4s var(--ease-luxe);
+  }
+  .field::placeholder {
+    color: color-mix(in oklab, var(--c-ink-soft) 55%, transparent);
+    font-style: italic;
+  }
+  .field:focus {
+    outline: none;
+    border-bottom-color: var(--c-gold-deep);
+  }
+  .field:focus-visible {
+    outline: none;
+    box-shadow: 0 1px 0 0 var(--c-gold-deep);
+  }
+  .field[aria-invalid='true'] {
+    border-bottom-color: var(--c-wax);
+  }
+}
+
+/* Reduced motion: keep fades, drop travel and ambient loops. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Ambient keyframes (CSS so they cost nothing on the main thread). */
+@keyframes sway {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
+}
+@keyframes slow-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes flicker {
+  0%, 100% { transform: scale(1, 1) translateY(0); opacity: 0.95; }
+  35% { transform: scale(0.94, 1.06) translateY(-1px); opacity: 1; }
+  70% { transform: scale(1.04, 0.96) translateY(0.5px); opacity: 0.88; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@keyframes drift-down {
+  0% { transform: translateY(-30%); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(130%); opacity: 0; }
+}
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes shimmer {
+  0% { transform: translateX(-120%) rotate(18deg); }
+  60%, 100% { transform: translateX(220%) rotate(18deg); }
+}
+
+/* ─── Scratch-to-reveal foil ───────────────────────────────────────────── */
+.scratch-foil {
+  transition: opacity 0.9s var(--ease-luxe, ease), transform 0.9s var(--ease-luxe, ease);
+}
+.scratch-card.is-revealed .scratch-foil {
+  opacity: 0;
+  transform: scale(1.18) rotate(8deg);
+  pointer-events: none;
+}
+.scratch-shine {
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.6) 50%, transparent 62%) -150% 0 / 250% 100% no-repeat;
+  animation: foil-shine 3.8s ease-in-out infinite;
+}
+.scratch-card.is-revealed .scratch-shine { display: none; }
+.scratch-card.is-revealed > div { animation: reveal-pop 0.9s var(--ease-luxe, ease) both; }
+@keyframes foil-shine {
+  0%, 35% { background-position: -150% 0; }
+  75%, 100% { background-position: 250% 0; }
+}
+@keyframes reveal-pop {
+  from { transform: scale(0.82); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scratch-shine { animation: none; }
+  .scratch-card.is-revealed > div { animation: none; }
+}
+
+/* ─── Countdown digits: roll in / out with CSS only ───────────────────── */
+.digit-in { animation: digit-in 0.6s var(--ease-luxe, ease) both; }
+.digit-out { animation: digit-out 0.6s var(--ease-luxe, ease) both; }
+@keyframes digit-in {
+  from { transform: translateY(-100%); opacity: 0; }
+}
+@keyframes digit-out {
+  to { transform: translateY(100%); opacity: 0; }
+}
+
+/* ─── Pause looping ornaments while their section is off screen ───────── */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+/* ─── Florals: grow, draw and sway — all CSS (see Florals.tsx) ────────── */
+/* Hidden until the spray starts; the grow animations only fill *backwards* (during their
+   delay), so once grown no animation lingers on the hundreds of parts. */
+.fl-grow,
+.fl-leaf,
+.fl-stem { opacity: 0; }
+.fl-grow { transform-box: fill-box; transform-origin: center; }
+.fl-leaf { transform-box: fill-box; transform-origin: 0% 50%; }
+.fl-on .fl-grow,
+.fl-on .fl-leaf,
+.fl-on .fl-stem {
+  opacity: 1;
+  animation-name: fl-grow;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: backwards;
+}
+.fl-on .fl-stem { animation-name: fl-draw; }
+@keyframes fl-grow {
+  from { opacity: 0; transform: scale(0) rotate(var(--fr, 0deg)); }
+}
+@keyframes fl-draw {
+  from { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { opacity: 1; stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+/* Whole-<svg> motion uses transform keyframes on the root <svg>: Chrome composites
+   these (the rotate property on an <svg> it does not), so the drawing never repaints. */
+.fl-sway { animation: fl-sway 9s ease-in-out infinite; }
+@keyframes fl-sway {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
+}
+.spin-slow { animation: spin-slow 240s linear infinite; }
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
